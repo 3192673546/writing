@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-electron/
+.cache/
+.cache2/
+writing_data/
+*.log
+tmpclaude-*

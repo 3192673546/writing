@@ -1,0 +1,112 @@
+{
+  "name": "writing-desktop-launcher",
+  "version": "1.5.3",
+  "private": true,
+  "description": "Build Writing as an Electron desktop app and portable Windows EXE",
+  "bin": "desktop.js",
+  "scripts": {
+    "start:desktop": "node desktop.js",
+    "test": "npm run test:rendering && npm run test:open-file && npm run test:preview && npm run test:api",
+    "test:rendering": "node .\\tools\\rendering-logic-test.js",
+    "test:open-file": "electron .\\tools\\open-file-smoke-test.js",
+    "test:preview": "electron .\\tools\\preview-harness.js --headless --file .\\test-fixtures\\preview-math-sample.md --output-dir .\\.cache\\preview-harness-test --timeout 45000",
+    "test:api": "node .\\tools\\api-smoke-test.js",
+    "test:ui": "electron .\\tools\\ui-click-smoke-test.js",
+    "test:full": "npm run test && npm run test:ui && npm run build:quick",
+    "preview:harness": "electron .\\tools\\preview-harness.js",
+    "preview:harness:watch": "electron .\\tools\\preview-harness.js --watch",
+    "build:exe": "pkg . --targets node18-win-x64 --output dist/writing.exe",
+    "start:electron": "electron .",
+    "build:quick": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win dir --config.win.signAndEditExecutable=false --config.electronDist=node_modules/electron/dist",
+    "run:quick": ".\\dist-electron\\win-unpacked\\Writing.exe",
+    "build:portable": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& electron-builder --win portable --config.win.signAndEditExecutable=false --config.electronDist=node_modules/electron/dist",
+    "register:open-with": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\register-file-association.ps1",
+    "unregister:open-with": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\tools\\unregister-file-association.ps1"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "pkg": "^5.8.1",
+    "electron": "^34.3.3",
+    "electron-builder": "^25.1.8"
+  },
+  "pkg": {
+    "assets": [
+      "index.html",
+      "admin.html",
+      "favicon.ico",
+      "cmunrb.otf",
+      "cmunrm.otf",
+      "Markdown.Converter.js",
+      "Markdown.Editor.js",
+      "Markdown.Extra.js",
+      "Markdown.Sanitizer.js",
+      "mathjax-editing_writing.js",
+      "writing-editor-app.js",
+      "writing-admin-app.js",
+      "writing-preview-buffer.js",
+      "writing-math-rendering.js",
+      "writing-document-api.js",
+      "vendor/**/*"
+    ],
+    "scripts": [
+      "server/**/*.js",
+      "desktop.js"
+    ]
+  },
+  "main": "electron/main.js",
+  "build": {
+    "appId": "com.writing.desktop",
+    "productName": "Writing",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "asar": true,
+    "fileAssociations": [
+      {
+        "ext": [
+          "md",
+          "markdown"
+        ],
+        "name": "Markdown Document",
+        "description": "Markdown 文档",
+        "role": "Editor"
+      }
+    ],
+    "files": [
+      "electron/**/*",
+      "server/**/*",
+      "index.html",
+      "admin.html",
+      "favicon.ico",
+      "cmunrb.otf",
+      "cmunrm.otf",
+      "Markdown.Converter.js",
+      "Markdown.Editor.js",
+      "Markdown.Extra.js",
+      "Markdown.Sanitizer.js",
+      "mathjax-editing_writing.js",
+      "writing-editor-app.js",
+      "writing-admin-app.js",
+      "writing-preview-buffer.js",
+      "writing-math-rendering.js",
+      "writing-document-api.js",
+      "vendor/**/*",
+      "desktop.js",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  }
+}

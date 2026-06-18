@@ -1,0 +1,241 @@
+<!-- 
+#    
+# Writing is an in-browser text editor, supporting LaTeX (MathJax) and Markdown, designed to be lightweight and, unlike some other similar solutions, 
+#           fast to display (no delay when writing, no flickering when writing math), as close as possible to the math.stackexchange.com editor.
+# 
+# author:   Joseph Ernest (twitter: @JosephErnest)
+# url:      https://github.com/josephernest/writing
+# license:  MIT license
+# based on: Pagedown (https://code.google.com/archive/p/pagedown/, https://github.com/balpha/pagedown)
+#           Pagedown Extra (https://github.com/jmcmanus/pagedown-extra)
+#           MathJax (https://www.mathjax.org/)
+#           StackOverflow's editor (https://gist.github.com/gdalgas/a652bce3a173ddc59f66)
+#
+-->
+
+<!DOCTYPE html>
+<html class="fixedheight texroman">
+<head>
+<link rel="icon" href="favicon.ico" />
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />  
+<title>Writing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<style type="text/css">
+:root { --editor-tail-space: 42vh; }
+@font-face { font-family: texroman; src: url(cmunrm.otf); font-weight: 400; font-style: normal; font-stretch: normal; }
+@font-face { font-family: texroman; src: url(cmunrb.otf); font-weight: 700; font-style: normal; font-stretch: normal; }
+
+html { font-family: sans-serif; }
+* { margin: 0; padding: 0; border: 0; outline: 0; }
+.texroman { font-family: texroman !important; }    
+.unselectable { -webkit-touch-callout: none; -webkit-user-select: none; -khtml-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; }
+.fixedheight { height: 100%; }
+.column { padding: 20px; }
+#wmd-button-bar { display: none; }
+#wmd-input { float: left; box-sizing: border-box; width: 50%; resize: horizontal; font-size: 14px; border-right: 1px solid #ddd; height: 100%; overflow-y: auto; overflow-x: hidden; padding-bottom: calc(20px + var(--editor-tail-space)); overflow-anchor: none; }
+#wmd-preview { overflow-y: auto; overflow-x: hidden; font-size: 15px; height: 100%; box-sizing: border-box; min-height: 100vh; padding-bottom: calc(20px + var(--editor-tail-space)); overflow-anchor: none; }
+#wmd-preview li { margin-left: 20px; }
+#wmd-preview code, #wmd-input { font-family: Consolas,Menlo,Monaco,Lucida Console,Liberation Mono,DejaVu Sans Mono,Bitstream Vera Sans Mono,Courier New,monospace,sans-serif; }
+#wmd-preview p code, #wmd-preview li code { background-color: #f5f5f5; white-space: pre-wrap; padding: 3px 5px; font-size: 13px; }
+#wmd-preview pre { background-color: #f5f5f5; padding: 5px; margin: 0.5em 0 1em; overflow-x: auto; word-wrap: normal; font-size: 13px; }
+#wmd-preview blockquote { background-color: #defcff; padding: 10px; margin: 0.5em 0 1em; overflow-x: auto; word-wrap: normal; border-left: 2px solid #0ae2f5; }
+#wmd-preview blockquote p { margin-bottom: 0; }
+#wmd-preview hr { background-color: #ddd; color: #ddd; height: 1px; margin-bottom: 15px; margin-top: 15px; }
+#wmd-preview h1 { margin-bottom: 0.5em; font-size: 1.4em; }
+#wmd-preview h2 { margin-bottom: 0.5em; font-size: 1.2em; }
+#wmd-preview h3 { margin-bottom: 0.5em; font-size: 1em; }
+#wmd-preview p { margin-bottom: 1em; line-height: 1.25; }
+#wmd-preview ul { margin-bottom: 1.5em; line-height: 1.25; }
+#wmd-preview img { max-width: 100%; max-height: 100%; }
+#wmd-preview table { display: block; width: 100%; overflow: auto; border-collapse: collapse; margin-bottom: 0.5em; }
+#wmd-preview table th { font-weight: bold; }
+#wmd-preview table th, #wmd-preview table td { padding: 6px 13px; border: 1px solid #ddd; }
+#wmd-preview table tr { background-color: #fff; border-top: 1px solid #ccc; }
+#wmd-preview table tr:nth-child(2n) { background-color: #f8f8f8; }
+#wmd-preview a { text-decoration: none; color: #07c; }
+#wmd-preview .pagebreak { border-bottom: 1px dashed #eee; padding-top: 20px; margin-bottom: 30px; }
+#helpicon { position: absolute; bottom: 0; left: 0; margin: 5px; color: #ccc; cursor: pointer; font-family: sans-serif;  font-size: 15px; }
+.corner-action-icon { position: absolute; bottom: 0; margin: 5px; color: #ccc; cursor: pointer; font-family: sans-serif; font-size: 15px; }
+#help { display: none; position: fixed; top: 10%; height: 70%; left: 25%; max-width: 50%; overflow: hidden; background-color: white; border: 1px solid #ccc; padding: 15px 30px 20px 30px; overflow-y: auto; }
+#help pre {  word-wrap: break-word !important; white-space: pre-wrap !important; }
+#closeicon { position: fixed; top: 10%; left: 25%; margin: 5px 8px; color: #ccc; cursor: pointer; font-family: sans-serif; }
+#openFileInput { position: absolute; display: none; }
+
+@media print {
+    html,
+    body {
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        background: #fff !important;
+        color: #111 !important;
+    }
+    body * {
+        visibility: hidden !important;
+    }
+    #wmd-preview,
+    #wmd-preview * {
+        visibility: visible !important;
+    }
+    #wmd-input,
+    #helpicon,
+    .corner-action-icon,
+    #help,
+    #closeicon,
+    #saveModal,
+    .wmd-prompt-dialog {
+        display: none !important;
+    }
+    #wmd-preview {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        float: none !important;
+        width: 100% !important;
+        max-width: 760px !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+        box-sizing: border-box !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #111 !important;
+    }
+    #wmd-preview .pagebreak {
+        opacity: 0;
+    }
+    #wmd-preview img {
+        max-width: 100% !important;
+        height: auto !important;
+    }
+}
+
+.dark-mode #wmd-input, .dark-mode #wmd-preview  { background-color: #212121; color: #FAFAFA; border-color: #757575;}
+.dark-mode #wmd-preview a, .dark-mode #help a, .dark-mode .wmd-prompt-dialog a { color: #90CAF9; }
+.dark-mode #wmd-preview p code, .dark-mode #wmd-preview li code, .dark-mode #wmd-preview pre { background-color: #424242; }
+.dark-mode #wmd-preview table th, .dark-mode #wmd-preview table td { border-color: #757575; }
+.dark-mode #wmd-preview table tr { background-color: #424242; border-color: #757575; }
+.dark-mode #help { background-color: #424242; border-color: #757575; color: #FAFAFA; }
+.dark-mode .wmd-prompt-dialog { background-color: #424242; color: #FAFAFA; }
+.dark-mode .wmd-prompt-dialog input { background-color: #212121; color: #FAFAFA; }
+.dark-mode #wmd-preview blockquote { background-color: #00796B; border-color: #004D40; }
+.dark-mode #saveModal { background-color: #424242; border-color: #757575; color: #FAFAFA; }
+.dark-mode #saveModal input { background-color: #212121; color: #FAFAFA; border: 1px solid #757575; }
+.dark-mode #saveModal select { background-color: #212121; color: #FAFAFA; border: 1px solid #757575; }
+.dark-mode #saveModal button { background-color: #616161; color: #FAFAFA; }
+.dark-mode #saveModal #saveCurrent { background-color: #1976D2; }
+.dark-mode #saveModal #saveAs { background-color: #00838F; }
+.MathJax_Preview { display: none !important; }
+.writing-preview-stage {
+    position: absolute;
+    left: -100000px;
+    top: 0;
+    opacity: 0;
+    pointer-events: none;
+    float: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+</style>
+
+</head>
+<body class="fixedheight">
+<script type="text/javascript" src="Markdown.Converter.js"></script>
+<script type="text/javascript" src="Markdown.Sanitizer.js"></script>
+<script type="text/javascript" src="Markdown.Editor.js"></script>
+<script type="text/javascript" src="Markdown.Extra.js"></script>
+<script type="text/javascript" src="vendor/mathjax-2.7.1/MathJax.js?config=TeX-AMS_HTML-full"></script>
+<script type="text/javascript" src="mathjax-editing_writing.js"></script>
+<script type="text/javascript" src="writing-preview-buffer.js"></script>
+<script type="text/javascript" src="writing-math-rendering.js"></script>
+<script type="text/javascript" src="writing-document-api.js"></script>
+<!-- <script type="text/javascript" src="jspdf.min.js"></script> -->
+<script src="vendor/jquery-1.12.4/jquery.min.js"></script>
+<script src="vendor/html2canvas-1.4.1/html2canvas.min.js"></script>
+<input id="openFileInput" type="file" />
+<div id="wmd-button-bar" class="wmd-button-bar"></div>
+<textarea id="wmd-input" class="column wmd-input" spellcheck="false"></textarea>
+<div id="wmd-preview" class="column wmd-preview" data-disable-auto-ratio-sync="1">
+<noscript>This text editor requires JavaScript.</noscript>
+</div>
+<div id="helpicon" class="unselectable">?</div>
+<div id="saveicon" class="unselectable corner-action-icon" style="left: 30px;" title="保存到服务器">💾</div>
+<div id="adminicon" class="unselectable corner-action-icon" style="left: 58px;" title="返回管理页">↩</div>
+<div id="themeicon" class="unselectable corner-action-icon" style="left: 86px;" title="切换到暗色主题（Ctrl+Shift+D）">🌙</div>
+<div id="pdficon" class="unselectable corner-action-icon" style="left: 114px;" title="导出 PDF">📄</div>
+<div id="help">
+<div id="closeicon" class="unselectable">X</div>    
+<pre>    
+<a href="https://github.com/josephernest/writing">Writing</a> 是一个轻量、无干扰的 Markdown 编辑器。
+左侧输入，右侧实时预览。
+
+快捷键
+------
+CTRL + D: 切换显示模式（仅编辑 / 仅预览 / 左右分栏）
+CTRL + P: 打印或导出为 PDF
+CTRL + S: 保存当前文档到服务器
+CTRL + SHIFT + S: 另存为新文档
+CTRL + SHIFT + P: 导出预览为 PDF
+CTRL + SHIFT + O: 打开本地 .md 文件
+
+CTRL + SHIFT + L: 开启 / 关闭 LaTeX 公式
+CTRL + SHIFT + D: 切换深色模式
+CTRL + SHIFT + R: 切换罗马字体 / 无衬线字体
+CTRL + SHIFT + H: 打开此帮助窗口
+
+F11: 全屏（多数浏览器支持）
+
+Markdown 示例
+-------------
+# 标题
+## 副标题
+这是 *斜体*，这是 **加粗**。
+这是一个 [链接](http://www.example.com/) 和一张 ![图片](imagelink.jpg)。
+可以用 `...` 或在段落前加 4 个空格来写代码。
+> 这是一段引用。
+
+LaTeX 示例
+----------
+行内公式：$x^2+1$
+独立公式：$$x^2+1$$
+
+特定语法
+--------
+\pagebreak 会在打印 / 导出 PDF 时触发分页。
+
+项目信息
+--------
+作者：<a href="https://twitter.com/JosephErnest">@JosephErnest</a>
+仓库：<a href="https://github.com/josephernest/writing">https://github.com/josephernest/writing</a>
+使用了 <a href="https://code.google.com/archive/p/pagedown/">Pagedown</a>、<a href="https://github.com/jmcmanus/pagedown-extra">Pagedown Extra</a>、<a href="https://www.mathjax.org/">MathJax</a> 等组件。
+</pre>
+</div>
+
+<!-- Save to Server Modal -->
+<div id="saveModal" style="display: none; position: fixed; top: 30%; left: 50%; transform: translate(-50%, -50%); background-color: white; border: 1px solid #ccc; padding: 20px; z-index: 1000; min-width: 360px;">
+    <h3 id="saveModalTitle" style="margin-bottom: 15px; font-family: sans-serif;">保存文档（未命名）</h3>
+    <input type="text" id="docName" placeholder="文档名称 (例如: 我的笔记.md)" style="width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box; font-family: sans-serif;" />
+    <label for="docFolder" style="display: block; margin-bottom: 6px; font-family: sans-serif; font-size: 13px;">保存到文件夹</label>
+    <select id="docFolder" style="width: 100%; padding: 8px; margin-bottom: 12px; box-sizing: border-box; font-family: sans-serif;">
+        <option value="">根目录</option>
+    </select>
+    <div style="text-align: right;">
+        <button id="cancelSave" style="padding: 8px 15px; margin-right: 10px; cursor: pointer; font-family: sans-serif;">取消</button>
+        <button id="saveCurrent" style="padding: 8px 15px; margin-right: 8px; cursor: pointer; background-color: #07c; color: white; border: none; font-family: sans-serif;">保存</button>
+        <button id="saveAs" style="padding: 8px 15px; cursor: pointer; background-color: #17a2b8; color: white; border: none; font-family: sans-serif;">另存为</button>
+    </div>
+    <div id="saveMessage" style="margin-top: 10px; font-family: sans-serif; font-size: 14px;"></div>
+</div>
+<div id="saveOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); z-index: 999;"></div>
+
+<script type="text/javascript" src="writing-editor-app.js"></script>
+    
+</body>
+</html>
+
+
+
