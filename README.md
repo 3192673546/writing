@@ -1,3 +1,33 @@
+# 📝 Writing Desktop — Markdown 桌面编辑器
+
+> 基于 [JosephErnest/writing](https://github.com/josephernest/writing) 进行 **Electron 桌面化与工程化二次开发**。默认介绍使用中文，下面可展开查看原始/英文详细文档。
+
+## 项目简介
+
+这是一个面向 Windows 的轻量 Markdown / LaTeX 写作工具。在原有浏览器编辑器基础上，我补充了 Electron 桌面入口、本地文档管理、文件夹工作流、导出能力与自动化测试，使它更适合作为日常离线写作与桌面应用使用。
+
+### 主要改动
+
+- 🖥️ **Electron 桌面化**：增加 Windows 桌面入口，并支持 EXE / Portable 构建
+- 📁 **本地文档管理**：支持文档、图片、文件夹的保存、打开、复制、移动、重命名与删除
+- ✍️ **Markdown + LaTeX**：优化 MathJax 数学公式实时预览、同步滚动和公式刷新体验
+- 📄 **导出能力**：支持 PDF 与长图导出，以及本地 `.md` / `.markdown` 文件打开
+- 🔗 **Windows 集成**：支持文件关联与“打开方式”注册
+- 🧪 **自动化测试**：覆盖渲染、API、Electron 文件打开、UI 点击流程及数学公式回归测试
+- 💾 **离线运行**：核心前端依赖本地化，减少对外部 CDN 的依赖
+
+## 技术栈
+
+`Electron` · `JavaScript` · `Node.js` · `Express` · `HTML/CSS` · `MathJax` · `PowerShell`
+
+## 项目定位
+
+这个仓库主要展示我对现有开源 Web 项目进行 **阅读、二次开发、桌面化、工程化和维护优化** 的能力；原始 Writing 项目的作者与许可证信息保留在下方详细文档中。
+
+<details>
+<summary><b>🌍 English / Upstream & detailed documentation — 点击展开</b></summary>
+
+<br>
 Writing
 =======
 
@@ -298,3 +328,5 @@ Compared with `v1.5.1`, this version introduces document-folder workflow and adm
 - Added document APIs: rename/move/copy with folder-awareness.
 - Upgraded admin page with folder pane, multi-select, clipboard operations (copy/cut/paste), and rename actions.
 - Upgraded editor save dialog to select folder and keep current document folder context.
+
+</details>
